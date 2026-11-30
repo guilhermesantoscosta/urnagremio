@@ -20,9 +20,12 @@ nav button{border-radius:0;background:#fff;color:#666;margin:0;padding:12px 0;fo
 nav .on{color:#0047ab;border-top:3px solid #0047ab}
 .bar{background:#dde;border-radius:6px;height:20px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:#0047ab}
 small{color:#666}
+header{display:flex;justify-content:space-between;align-items:center}
+header a,header button{width:auto;margin:0 0 0 6px;padding:6px 10px;background:#ffffff33;color:#fff;border-radius:8px;text-decoration:none;font-size:1rem}
+@media(min-width:760px){main{max-width:760px}}
 </style></head>
 <body>
-<header>📟 Painel do Mesário</header>
+<header><span>📟 Painel do Mesário</span><span><a href="tutorial.html" target="_blank">❓</a><button id="fs" title="Tela cheia">⛶</button></span></header>
 <main id="app"></main>
 <nav id="nav" hidden>
   <button data-t="u">📟<br>Urnas</button><button data-t="a">📊<br>Apuração</button><button data-t="m">⚙️<br>Mais</button>
@@ -169,5 +172,7 @@ P = new Peer();
 P.on('open', () => { if (E) for (const n in E.urnas) { const u = E.urnas[n]; if (u.cod && !u.final) conectar(n, u.cod, 1); } });
 P.on('disconnected', () => P.reconnect());
 P.on('error', e => { if (e.type === 'peer-unavailable') toast('Urna não encontrada. Ela está aberta e com internet?'); });
+const de = document.documentElement, reqFs = de.requestFullscreen || de.webkitRequestFullscreen;
+$('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : reqFs ? reqFs.call(de).catch(() => {}) : toast('No iPhone: Compartilhar → "Adicionar à Tela de Início"');
 draw(); wake();
 </script></body></html>
