@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutorial rápido - Urna do Grêmio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#eef1f5;color:#222;line-height:1.35}
+header{background:#0047ab;color:#fff;padding:16px;text-align:center}
+main{max-width:960px;margin:auto;padding:12px}
+section{background:#fff;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px #0002}
+h2{color:#0047ab;margin-bottom:10px;font-size:1.2rem}
+.g2{display:grid;gap:14px;grid-template-columns:1fr;align-items:center}
+@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}}
+ol,ul{padding-left:20px}.L{list-style:none;padding-left:0}li{margin:5px 0}
+.n{display:inline-block;background:#e74c3c;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font-size:.8rem;line-height:22px;font-style:normal;margin-right:4px}
+.mk{margin:auto;background:#e0e0e0;border:2px solid #999;border-radius:14px;padding:8px;font-size:.8rem;position:relative}
+.urnaM{display:flex;gap:6px;width:100%;max-width:420px;height:210px}
+.dp{flex:3;background:#fff;border:3px solid #666;border-radius:8px;text-align:center;padding:6px;position:relative}
+.ft{width:60px;height:60px;margin:6px auto;background:#eee;border:2px solid #0047ab;border-radius:6px;line-height:56px;font-size:1.6rem}
+.nu{background:#333;color:#fc0;font:bold 1.6rem monospace;border-radius:6px;display:inline-block;padding:0 10px;letter-spacing:4px}
+.kp{flex:2;display:flex;flex-direction:column;gap:4px;position:relative}
+.k{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.k i,.ac i{background:#505050;color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:bold}
+.k i:last-child{grid-column:span 3}
+.ac{display:flex;gap:3px;height:26px}.ac i{flex:1;font-size:.55rem}
+.ac i:nth-child(1){background:#999}.ac i:nth-child(2){background:#f39c12}.ac i:nth-child(3){background:#27ae60}
+.fs{position:absolute;z-index:3;top:-6px;right:-6px;background:#0047ab;color:#fff;border-radius:6px;padding:2px 6px}
+.painelM{width:100%;max-width:300px;background:#eef1f5}
+.hd{background:#0047ab;color:#fff;padding:6px;border-radius:6px;margin-bottom:6px;font-weight:bold;display:flex;justify-content:space-between}
+.cd{background:#fff;border-radius:6px;padding:6px;margin-bottom:5px;position:relative}
+.bt{border-radius:6px;color:#fff;text-align:center;padding:6px;margin-top:4px;font-weight:bold}
+.bt.g{background:#27ae60}.bt.y{background:#f39c12}.bt.b{background:#0047ab;display:inline-block;padding:4px 8px;margin:0}
+.br{background:#dde;height:12px;border-radius:4px;overflow:hidden}.br i{display:block;height:100%;background:#0047ab}
+.nv{display:flex;justify-content:space-around;background:#fff;border-top:2px solid #0047ab;padding:5px;border-radius:0 0 6px 6px;position:relative}
+.mk .n{position:absolute;top:-8px;left:-8px;z-index:2}.cd .n,.nv .n{top:-6px}
+.fl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.fl div{background:#f3f6fb;border-radius:8px;padding:8px}
+a.b{display:inline-block;margin:8px 4px 0 0;background:#0047ab;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:bold}
+</style></head>
+<body>
+<header><h2 style="color:#fff;margin:0">Tutorial rápido · Urna do Grêmio</h2><small>Leitura de 3 minutos para o professor</small></header>
+<main>
+
+<section><h2>1. Como funciona</h2>
+<div class="fl">
+<div><b>📟 Painel</b><br>Fica com o professor (celular). Cria a eleição, libera cada voto e mostra a apuração.</div>
+<div><b>🗳️ Urnas (até 10)</b><br>Ficam com os alunos. Começam <b>bloqueadas</b> e só votam quando o painel libera.</div>
+<div><b>🔗 Pareamento</b><br>Cada urna mostra um <b>código de 6 letras</b>. Basta digitá-lo no painel. Não precisa de servidor.</div>
+</div>
+<a class="b" href="painel.html">Abrir Painel</a><a class="b" href="urna.html" style="background:#27ae60">Abrir Urna</a></section>
+
+<section><h2>2. A urna</h2><div class="g2">
+<div class="mk urnaM">
+ <span class="fs"><i class="n" style="position:static;margin:0 2px 0 0">D</i>⛶</span>
+ <div class="dp"><i class="n">A</i><div class="ft">📷</div><b>Chapa 1</b><br><span class="nu">12</span></div>
+ <div class="kp"><i class="n">B</i><div class="k"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></div><div class="ac"><i class="n" style="position:static;background:#e74c3c;color:#fff;width:22px;flex:none">C</i><i>BRANCO</i><i>CORRIGE</i><i>CONFIRMA</i></div></div>
+</div>
+<ol class="L">
+<li><i class="n">A</i><b>Display:</b> foto, nome e número da chapa digitada.</li>
+<li><i class="n">B</i><b>Teclado:</b> 2 dígitos. Número inexistente = voto nulo.</li>
+<li><i class="n">C</i><b>BRANCO / CORRIGE / CONFIRMA:</b> o voto só vale ao confirmar.</li>
+<li><i class="n">D</i><b>⛶ Tela cheia:</b> esconde a barra de endereço. Saia com Esc ou o gesto do sistema. <small>iPhone: Compartilhar → Adicionar à Tela de Início e abra pelo ícone.</small></li>
+<li>🔒 <b>Tela escura:</b> urna bloqueada. Uma urna nova mostra o <b>código de pareamento</b>.</li>
+<li>🔑 <b>Emergência:</b> digite <b>99</b> + CONFIRMA + PIN para liberar 1 voto sem internet ou zerar a urna.</li>
+</ol></div></section>
+
+<section><h2>3. O painel</h2><div class="g2">
+<div class="mk painelM">
+ <div class="hd"><span>📟 Painel do Mesário</span><span>❓ ⛶</span></div>
+ <div class="cd"><i class="n">A</i>[ ABC123 ] <span class="bt b">Parear</span></div>
+ <div class="cd"><i class="n">B</i><b>Urna 1</b> · 🔒 bloqueada<br><small>ABC123 · 12 votos</small><div class="bt g">🔓 Liberar voto</div></div>
+ <div class="cd"><b>Urna 2</b> · 🟡 votando<div class="bt y">Cancelar liberação</div></div>
+ <div class="cd"><i class="n">C</i>Chapa 1 · 60%<div class="br"><i style="width:60%"></i></div></div>
+ <div class="nv"><i class="n">D</i><span>📟 Urnas</span><span>📊 Apuração</span><span>⚙️ Mais</span></div>
+</div>
+<ol class="L">
+<li><i class="n">A</i><b>Parear:</b> digite o código mostrado na urna. Até 10 urnas.</li>
+<li><i class="n">B</i><b>Liberar voto:</b> um clique = um voto. A urna bloqueia sozinha depois (ou em 2 min).<br><small>🔒 bloqueada · 🟡 votando · ⚪ offline (use "Reconectar") · ✅ encerrada</small></li>
+<li><i class="n">C</i><b>Apuração:</b> barras e percentuais, "Encerrar votação" e imagem do resultado.</li>
+<li><i class="n">D</i><b>Abas:</b> Urnas · Apuração · Mais (importar arquivo de uma urna offline).</li>
+</ol></div></section>
+
+<section><h2>4. Passo a passo</h2><ol>
+<li>No painel, cadastre as chapas (número de 2 dígitos, nome, foto) e crie um <b>PIN</b>. Escolha se a apuração é <b>ao vivo</b> ou só ao final.</li>
+<li>Abra <b>urna.html</b> em cada aparelho e toque em ⛶ para tela cheia.</li>
+<li>No painel, pareie cada urna digitando o código dela.</li>
+<li>A cada aluno: <b>Liberar voto</b> → ele vota e confirma → a urna bloqueia sozinha.</li>
+<li>No fim: aba Apuração → <b>Encerrar votação</b>. Baixe a imagem do resultado.</li>
+<li>Urna offline? Ela mostra "Baixar arquivo da urna". Importe o arquivo em Mais.</li>
+</ol></section>
+
+<section><h2>5. Dicas e cuidados</h2><ul>
+<li>Mantenha o painel aberto e com a tela ligada. Se fechar, as urnas guardam os votos e você reconecta na aba Urnas.</li>
+<li>O sigilo é mantido: o painel nunca vê o voto individual. Com apuração ao vivo, dá para deduzir pela variação, então prefira "só ao final" se isso importar.</li>
+<li>Teste a rede do local antes: alguns Wi-Fi de escola bloqueiam a conexão entre aparelhos.</li>
+<li>Não feche a aba da urna durante a votação nem limpe os dados do navegador.</li>
+</ul></section>
+</main></body></html>
