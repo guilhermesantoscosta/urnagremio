@@ -27,8 +27,27 @@ button{font-family:inherit;cursor:pointer;border:0;font-weight:bold;color:#fff;b
 #tela{position:absolute;inset:0;background:#1e2a3cf5;color:#fff;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;z-index:5}
 #cod{font-family:monospace;font-size:clamp(2rem,10vw,3rem);letter-spacing:6px;color:#fc0}
 @media(max-width:700px){.urna{flex-direction:column;padding:10px}.disp{min-height:0}.t{padding:12px 0}}
+/* ---- Ajuste: preenche 100% da tela, sem rolagem ---- */
+html,body{height:100%;overflow:hidden}
+body{height:100dvh;align-items:stretch;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.urna{max-width:none;height:100%;flex-direction:row;padding:clamp(6px,1.5vmin,16px);gap:clamp(6px,1.5vmin,16px);border-radius:16px}
+.esq{flex:3;min-width:0;min-height:0}
+.dir{flex:2;min-width:0;min-height:0}
+.disp{min-height:0;overflow:hidden;justify-content:space-between;gap:1vmin;padding:1.5vmin}
+.foto{width:auto;height:min(30vh,38vw);max-width:none;max-height:none;aspect-ratio:1}
+#nome{font-size:clamp(1rem,3.6vmin,2.2rem);min-height:0}
+#num{font-size:clamp(1.8rem,8vmin,4rem)}
+.tec{flex:1;min-height:0;grid-template-rows:repeat(4,1fr);gap:1.2vmin;padding:1.5vmin}
+.t{padding:0;min-height:0;font-size:clamp(1.3rem,5vmin,2.4rem)}
+.ac{flex:none;height:clamp(48px,11vmin,90px)}
+.a{padding:0;font-size:clamp(.8rem,2.6vmin,1.3rem)}
+@media(orientation:portrait){.urna{flex-direction:column}.esq{flex:5}.dir{flex:6}}
+@media(orientation:landscape){.urna{flex-direction:row}}
+#fs{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:20;width:40px;height:40px;background:#0047abcc;font-size:1.3rem}
 </style></head>
 <body>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<button id="fs" title="Tela cheia">⛶</button>
 <div class="urna">
   <div class="esq">
     <div class="disp">
@@ -145,6 +164,11 @@ async function cmd(conn, m) {
 $('#bdl').onclick = () => { const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S.final)], { type: 'application/json' }));
   a.download = 'urna-' + String(S.n).padStart(2, '0') + '.json'; a.click(); };
+
+// ---- Tela cheia (esconde a barra de endereço) ----
+const de = document.documentElement, reqFs = de.requestFullscreen || de.webkitRequestFullscreen;
+$('#fs').onclick = () => reqFs ? reqFs.call(de).catch(() => {}) : toast('No iPhone: Compartilhar → "Adicionar à Tela de Início" e abra pelo ícone');
+document.addEventListener('fullscreenchange', () => { $('#fs').hidden = !!document.fullscreenElement; }); // sai com Esc ou gesto do sistema
 
 iniciar(); ui(); wake();
 </script></body></html>
