@@ -7,38 +7,52 @@
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{font-family:Arial,sans-serif;background:#eef1f5;color:#222;padding-bottom:76px}
-header{background:#0047ab;color:#fff;padding:14px 16px;font-weight:bold;position:sticky;top:0;z-index:5}
+header{background:#0047ab;color:#fff;padding:14px 16px;font-weight:bold;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header a,header button{width:auto;margin:0 0 0 6px;padding:6px 10px;background:#ffffff33;color:#fff;border-radius:8px;text-decoration:none;font-size:1rem}
 main{padding:12px;max-width:600px;margin:auto}
+@media(min-width:760px){main{max-width:760px}}
 .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px #0002}
 input{width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font-size:1rem;margin:4px 0}
 input[type=checkbox]{width:auto;margin-right:6px}
 button{border:0;border-radius:10px;padding:14px;font-size:1rem;font-weight:bold;color:#fff;background:#0047ab;width:100%;margin-top:6px}
 .g{background:#27ae60}.r{background:#e74c3c}.y{background:#f39c12}.c{background:#7f8c8d}
+.o{background:#fff;color:#e74c3c;border:1px solid #e74c3c;padding:8px;font-size:.85rem}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ccc}
 nav button{border-radius:0;background:#fff;color:#666;margin:0;padding:12px 0;font-size:.85rem}
 nav .on{color:#0047ab;border-top:3px solid #0047ab}
 .bar{background:#dde;border-radius:6px;height:20px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:#0047ab}
-small{color:#666}
-header{display:flex;justify-content:space-between;align-items:center}
-header a,header button{width:auto;margin:0 0 0 6px;padding:6px 10px;background:#ffffff33;color:#fff;border-radius:8px;text-decoration:none;font-size:1rem}
-@media(min-width:760px){main{max-width:760px}}
+.warn{background:#fdecea;color:#b71c1c;border-radius:8px;padding:8px;margin:8px 0;font-weight:bold}
+summary{cursor:pointer;padding:4px 0}small{color:#666}
 </style></head>
 <body>
-<header><span>📟 Painel do Mesário</span><span><a href="tutorial.html" target="_blank">❓</a><button id="fs" title="Tela cheia">⛶</button></span></header>
+<header><span>📟 Painel do Mesário <small id="net" style="color:#fff">⚪</small></span><span><a href="tutorial.html" target="_blank">❓</a><button id="fs" title="Tela cheia">⛶</button></span></header>
 <main id="app"></main>
 <nav id="nav" hidden>
   <button data-t="u">📟<br>Urnas</button><button data-t="a">📊<br>Apuração</button><button data-t="m">⚙️<br>Mais</button>
 </nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="comum.js"></script>
+<script>document.write('<script src="comum.js?'+Date.now()+'"><\/script>')</script>
 <script>
 let E = ls.get('el'), cn = {}, P, tab = 'u', tmp = { pin: '', av: false };
 let R = [{ numero: '12', nome: 'Chapa 1', foto: '' }, { numero: '25', nome: 'Chapa 2', foto: '' }, { numero: '40', nome: 'Chapa 3', foto: '' }];
-const A = $('#app'), save = () => ls.set('el', E);
+const A = $('#app'), save = () => ls.set('el', E), net = v => $('#net').textContent = v;
+const KS = () => [...E.chapas.map(c => c.numero), 'branco', 'nulo'];
+const nm = k => k === 'branco' ? 'Brancos' : k === 'nulo' ? 'Nulos' : ((E.chapas.find(c => c.numero === k) || {}).nome || '?') + ' (' + k + ')';
 
-// ---------- Criação da eleição ----------
+function backup() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(E)], { type: 'application/json' }));
+  a.download = 'backup-painel-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; a.click();
+}
+function dedupe() { // remove urnas duplicadas já gravadas (mesmo código ou mesmo ID), mantendo a com mais votos
+  if (!E) return; const v = {}, pt = u => (u.final ? 1e6 : 0) + (u.total || 0);
+  for (const n of Object.keys(E.urnas)) { const u = E.urnas[n], k = u.cod || u.uid; if (!k) continue;
+    if (v[k] === undefined) v[k] = n; else if (pt(u) > pt(E.urnas[v[k]])) { delete E.urnas[v[k]]; v[k] = n; } else delete E.urnas[n]; }
+  save();
+}
+
+// ---------- Criação ----------
 function sync() {
   A.querySelectorAll('[data-k]').forEach(i => R[i.dataset.i][i.dataset.k] = i.value.trim());
   if ($('#pin')) { tmp.pin = $('#pin').value; tmp.av = $('#av').checked; }
@@ -47,8 +61,8 @@ function setup() {
   $('#nav').hidden = true;
   A.innerHTML = `<div class="card"><h3>Nova eleição</h3>
     <input id="pin" type="password" placeholder="PIN do mesário (mín. 4)" value="${tmp.pin}">
-    <label><input type="checkbox" id="av" ${tmp.av ? 'checked' : ''}> Apuração parcial ao vivo</label><br>
-    <small>Com apuração ao vivo, quem vê o painel pode deduzir o último voto de cada urna. Desligada, o resultado só aparece ao encerrar.</small></div>` +
+    <label><input type="checkbox" id="av" ${tmp.av ? 'checked' : ''}> Mostrar apuração parcial ao vivo</label><br>
+    <small>Desligado, a contagem fica oculta até encerrar (o painel guarda uma cópia interna para não perder votos). Ligado, quem vê o painel pode deduzir o último voto.</small></div>` +
     R.map((c, i) => `<div class="card"><div class="row"><input data-i="${i}" data-k="numero" value="${c.numero}" maxlength="2" inputmode="numeric" placeholder="Nº" style="flex:.4">
       <input data-i="${i}" data-k="nome" value="${c.nome}" placeholder="Nome da chapa"></div>
       <input type="file" accept="image/*" data-f="${i}"> ${c.foto ? '<small>✔ foto adicionada</small>' : ''}
@@ -58,43 +72,42 @@ function setup() {
 
 // ---------- Apuração ----------
 function soma() {
-  const t = {}; E.chapas.forEach(c => t[c.numero] = 0); t.branco = 0; t.nulo = 0;
-  let tot = 0, fin = 0, vis = true; const us = Object.values(E.urnas);
-  us.forEach(u => { tot += u.total || 0; if (u.final) fin++;
-    if (u.c) for (const k in u.c) t[k] = (t[k] || 0) + u.c[k]; else if ((u.total || 0) > 0) vis = false; });
-  return { t, tot, fin, n: us.length, vis };
+  const t = {}; E.chapas.forEach(c => t[c.numero] = 0); t.branco = 0; t.nulo = 0; let tot = 0; const falta = [], ns = Object.keys(E.urnas).sort((a, b) => a - b);
+  ns.forEach(n => { const u = E.urnas[n]; tot += u.total || 0; if (!u.final) falta.push(n); if (u.c) for (const k in u.c) t[k] = (t[k] || 0) + u.c[k]; });
+  return { t, tot, falta, n: ns.length };
 }
 
 // ---------- Telas ----------
 function vUrnas() {
   const ns = Object.keys(E.urnas).sort((a, b) => a - b);
   A.innerHTML = `<div class="card"><div class="row"><input id="cd" placeholder="Código da urna" maxlength="6" style="text-transform:uppercase">
-    <button data-a="par" style="flex:.6">Parear</button></div><small>${ns.length}/10 urnas pareadas</small></div>` +
-    ns.map(n => { const u = E.urnas[n], on = cn[n] && cn[n].open;
-      const st = u.final ? '✅ encerrada' : !on ? '⚪ offline' : u.estado === 'liberada' ? '🟡 votando' : '🔒 bloqueada';
-      const bt = u.final ? '' : on ? (u.estado === 'liberada'
-        ? `<button class="y" data-a="blq" data-i="${n}">Cancelar liberação</button>`
-        : `<button class="g" data-a="lib" data-i="${n}">🔓 Liberar voto</button>`)
-        : `<button class="c" data-a="rec" data-i="${n}">Reconectar</button>`;
+    <button data-a="par" style="flex:.6">Parear</button></div><small>${ns.length}/10 urnas · toque em Parear uma vez só</small></div>` +
+    ns.map(n => { const u = E.urnas[n], on = cn[n] && cn[n].open, fim = u.final || u.estado === 'encerrada';
+      const st = u.final ? '✅ encerrada' : fim ? '⏳ encerrando' : !on ? (E.enc ? '⚪ offline · encerra ao reconectar' : '⚪ offline') : u.estado === 'liberada' ? '🟡 votando' : '🔒 bloqueada';
+      const bt = fim ? '' : on ? (u.estado === 'liberada' ? `<button class="y" data-a="blq" data-i="${n}">Cancelar liberação</button>`
+        : `<button class="g" data-a="lib" data-i="${n}">🔓 Liberar voto</button>`) : `<button class="c" data-a="rec" data-i="${n}">Reconectar</button>`;
       return `<div class="card"><div class="row"><b>Urna ${n}</b><span style="text-align:right">${st}</span></div>
-        <small>${u.cod || '—'} · ${u.total || 0} votos</small>${bt}</div>`; }).join('');
+        <small>Código ${u.cod || '—'} · ID ${(u.uid || '—').slice(0, 4)} · ${u.total || 0} votos</small>${bt}
+        <button class="o" data-a="del" data-i="${n}">🗑 Remover urna</button></div>`; }).join('');
 }
 function vApur() {
-  const s = soma(), d = Math.max(1, s.tot);
-  const L = [...E.chapas.map(c => [`${c.nome} (${c.numero})`, s.t[c.numero]]), ['Brancos', s.t.branco], ['Nulos', s.t.nulo]];
-  A.innerHTML = `<div class="card" id="res"><h3>Apuração</h3>
-    <small>${s.tot} votos · ${s.fin}/${s.n} urnas encerradas · ${new Date().toLocaleString('pt-BR')}</small>` +
-    (s.vis ? L.map(([n, v]) => `<div style="margin-top:8px"><div class="row"><span>${n}</span><b style="text-align:right">${v} (${(100 * v / d).toFixed(1)}%)</b></div>
-      <div class="bar"><i style="width:${100 * v / d}%"></i></div></div>`).join('')
-      : '<p style="margin-top:8px">🔒 Resultado parcial oculto. Aparece quando todas as urnas encerrarem.</p>') +
-    `</div><button class="r" data-a="enc">⏹ Encerrar votação (todas as urnas)</button>
-     <button class="c" data-a="img">📸 Baixar imagem do resultado</button>`;
+  const s = soma(), d = Math.max(1, s.tot), M = E.aoVivo || E.enc, ks = KS();
+  const por = Object.keys(E.urnas).sort((a, b) => a - b).map(n => { const u = E.urnas[n], c = u.c || {}, f = u.final && u.final.dados;
+    const ok = ks.reduce((a, k) => a + (c[k] || 0), 0) === (u.total || 0) && (!f || f.lib === undefined || f.lib === f.total + f.exp);
+    return `<details class="card"><summary><b>Urna ${n}</b> ${u.final ? '✅' : '⏳'} · ${u.total || 0} votos ${ok ? '' : '⚠ não confere'}</summary>` +
+      (M ? ks.map(k => `<div class="row"><span>${nm(k)}</span><b style="text-align:right">${c[k] || 0}</b></div>`).join('') : '<small>Detalhe oculto até encerrar</small>') +
+      `<br><small>ID ${(u.uid || '—').slice(0, 4)}${f ? ` · liberações ${f.lib ?? '?'} · expiradas/canceladas ${f.exp ?? '?'} · manuais ${f.manual}` : ' · sem arquivo final'}</small></details>`; }).join('');
+  A.innerHTML = `<div class="card" id="res"><h3>Apuração geral</h3><small>${s.tot} votos · ${s.n - s.falta.length}/${s.n} urnas com resultado final · ${new Date().toLocaleString('pt-BR')}</small>` +
+    (E.enc && s.falta.length ? `<div class="warn">⚠ RESULTADO PARCIAL: falta o arquivo final das urnas ${s.falta.join(', ')}. Elas encerram ao reconectar, ou importe o arquivo delas.</div>` : '') +
+    (M ? ks.map(k => { const v = s.t[k] || 0; return `<div style="margin-top:8px"><div class="row"><span>${nm(k)}</span><b style="text-align:right">${v} (${(100 * v / d).toFixed(1)}%)</b></div><div class="bar"><i style="width:${100 * v / d}%"></i></div></div>`; }).join('')
+      : '<p style="margin-top:8px">🔒 Resultado oculto até encerrar.</p>') +
+    `</div><h3 style="margin:8px 2px">Por urna</h3>${por}<button class="r" data-a="enc">⏹ Encerrar votação</button><button class="c" data-a="img">📸 Baixar imagem do resultado</button>`;
 }
 function vMais() {
-  A.innerHTML = `<div class="card"><h3>Importar arquivo de urna</h3><small>Contingência: use se uma urna estiver offline ao encerrar.</small>
-    <input type="file" id="imp" accept=".json" multiple></div>
-    <div class="card"><small>Eleição ${E.id} · apuração ao vivo: ${E.aoVivo ? 'sim' : 'não'}</small>
-    <button class="r" data-a="nova">Apagar eleição e começar outra</button></div>`;
+  A.innerHTML = `<div class="card"><h3>Importar arquivo</h3><small>Arquivo de urna (urna-XX.json) ou backup do painel.</small><input type="file" id="imp" accept=".json" multiple></div>
+    <div class="card"><button class="c" data-a="bak">💾 Baixar backup do painel</button><button class="c" data-a="rel">🔄 Recarregar painel (limpar cache)</button>
+    <small>Versão ${VERSAO} · eleição ${E.id} · apuração ao vivo: ${E.aoVivo ? 'sim' : 'não'}</small>
+    <button class="r" data-a="nova">Começar outra eleição</button></div>`;
 }
 function draw() {
   if (!E) return setup();
@@ -106,14 +119,19 @@ function refresh() { if (!E) return; const f = document.activeElement; if (f && 
 
 // ---------- Conexão ----------
 function conectar(n, cod, quieto) {
-  const conn = P.connect(PFX + 'u-' + cod, { reliable: true }); cn[n] = conn;
-  const to = setTimeout(() => { if (!conn.open) { conn.close(); if (!quieto) toast('Não conectou. Confira o código.'); } }, 10000);
-  conn.on('open', () => { clearTimeout(to);
-    conn.send({ t: 'parear', n, pinHash: E.pinHash, cfg: { id: E.id, chapas: E.chapas, aoVivo: E.aoVivo } }); });
+  const conn = P.connect(PFX + 'u-' + cod, { reliable: true }); conn._t0 = Date.now(); cn[n] = conn;
+  const to = setTimeout(() => { if (!conn.open) { conn.close(); if (!quieto) toast('Não conectou. Confira o código e a rede.'); } }, 12000);
+  conn.on('open', () => { clearTimeout(to); if (E.urnas[n]) E.urnas[n].vis = Date.now();
+    conn.send({ t: 'parear', n, pinHash: E.pinHash, cfg: { id: E.id, chapas: E.chapas, aoVivo: E.aoVivo } });
+    if (E.enc) conn.send({ t: 'encerrar' }); });
   conn.on('data', m => {
-    if (m.t === 'estado') { const u = E.urnas[n] || (E.urnas[n] = { cod });
-      if (!u.final) { u.estado = m.estado; u.total = m.total; if (m.c) u.c = m.c; } save(); refresh(); }
-    else if (m.t === 'final') recebe(m, true);
+    if (m.t === 'estado') {
+      const d = Object.keys(E.urnas).find(k => k != n && m.uid && E.urnas[k].uid === m.uid);
+      if (d) { toast('Essa urna já está pareada como Urna ' + d); conn.close(); delete cn[n]; return; }
+      const u = E.urnas[n] || (E.urnas[n] = { cod }); u.vis = Date.now(); u.uid = m.uid || u.uid;
+      const k = m.estado + '|' + m.total + '|' + JSON.stringify(m.c);
+      if (u.k !== k) { u.k = k; if (!u.final) { u.estado = m.estado; u.total = m.total; if (m.c) u.c = m.c; } save(); refresh(); }
+    } else if (m.t === 'final') recebe(m, true);
     else if (m.t === 'erro') toast('Urna ' + n + ': ' + m.msg);
   });
   conn.on('close', () => { if (!E || !E.urnas[n]) delete cn[n]; refresh(); });
@@ -121,9 +139,11 @@ function conectar(n, cod, quieto) {
 async function recebe(m, ao) {
   const d = m.dados;
   if (!d || d.el !== E.id || await sha(JSON.stringify(d) + E.pinHash) !== m.hash) return toast('Arquivo recusado (outra eleição ou adulterado)');
-  const u = E.urnas[d.n] || (E.urnas[d.n] = {});
-  if (u.final && !ao) return toast('Urna ' + d.n + ' já apurada');
-  Object.assign(u, { final: { dados: d, hash: m.hash }, c: d.c, total: d.total, estado: 'encerrada' }); save(); refresh();
+  if (Object.values(d.c).reduce((a, b) => a + b, 0) !== d.total) return toast('Arquivo inconsistente (soma ≠ total)');
+  const n = Object.keys(E.urnas).find(k => E.urnas[k].uid === d.uid) || d.n, u = E.urnas[n] || (E.urnas[n] = {});
+  if (u.uid && d.uid && u.uid !== d.uid) return toast('Arquivo de outra urna (ID diferente). Esperado: Urna ' + n);
+  if (u.final && !ao) return toast('Urna ' + n + ' já apurada');
+  Object.assign(u, { uid: d.uid || u.uid, final: { dados: d, hash: m.hash }, c: d.c, total: d.total, estado: 'encerrada' }); save(); refresh();
 }
 
 // ---------- Eventos ----------
@@ -131,7 +151,9 @@ $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) { tab = 
 A.onchange = async e => {
   const t = e.target;
   if (t.dataset.f !== undefined && t.files[0]) { sync(); R[t.dataset.f].foto = await redim(t.files[0]); setup(); }
-  else if (t.id === 'imp') for (const f of t.files) { try { await recebe(JSON.parse(await f.text())); } catch { toast('Arquivo inválido: ' + f.name); } }
+  else if (t.id === 'imp') for (const f of t.files) { try { const j = JSON.parse(await f.text());
+    if (j.chapas && j.urnas) { if (confirm('Restaurar este backup? Substitui a eleição atual deste painel.')) { E = j; save(); location.reload(); } }
+    else await recebe(j); } catch { toast('Arquivo inválido: ' + f.name); } }
 };
 A.onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, i = b.dataset.i;
@@ -146,33 +168,58 @@ A.onclick = async e => {
     E = { id, chapas: R, aoVivo: tmp.av, pinHash: await sha(id + tmp.pin), urnas: {} }; save(); draw();
   }
   else if (a === 'par') {
-    const c = $('#cd').value.trim().toUpperCase();
+    const c = $('#cd').value.trim().toUpperCase(), pid = PFX + 'u-' + c;
     if (c.length !== 6) return toast('O código tem 6 caracteres');
-    if (Object.values(E.urnas).some(u => u.cod === c)) return toast('Essa urna já está pareada');
-    let n = 1; while (E.urnas[n] || cn[n]) n++;
+    if (Object.values(E.urnas).some(u => u.cod === c) || Object.values(cn).some(x => x && x.peer === pid && (x.open || Date.now() - x._t0 < 12000)))
+      return toast('Essa urna já está pareada (ou conectando)');
+    let n = 1; while (E.urnas[n] || (cn[n] && (cn[n].open || Date.now() - cn[n]._t0 < 12000))) n++;
     if (n > 10) return toast('Máximo de 10 urnas');
     conectar(n, c);
   }
-  else if (a === 'lib') cn[i].send({ t: 'liberar' });
-  else if (a === 'blq') cn[i].send({ t: 'bloquear' });
+  else if (a === 'lib' || a === 'blq') { if (!cn[i] || !cn[i].open) return toast('Urna offline'); cn[i].send({ t: a === 'lib' ? 'liberar' : 'bloquear' }); }
   else if (a === 'rec') conectar(i, E.urnas[i].cod);
+  else if (a === 'del') {
+    const u = E.urnas[i];
+    if (!confirm('Remover a Urna ' + i + '?' + (u.total ? '\n⚠ Ela tem ' + u.total + ' voto(s) registrados, que deixarão de ser contados aqui.' : ''))) return;
+    if (cn[i]) { cn[i].close(); delete cn[i]; } delete E.urnas[i]; save(); draw();
+  }
   else if (a === 'enc') {
-    if (!confirm('Encerrar a votação em todas as urnas conectadas? Não dá para desfazer.')) return;
-    let off = 0; for (const n in E.urnas) { if (E.urnas[n].final) continue; if (cn[n] && cn[n].open) cn[n].send({ t: 'encerrar' }); else off++; }
-    toast(off ? off + ' urna(s) offline: reconecte ou importe o arquivo delas' : 'Encerrando...');
+    if (!confirm('Encerrar a votação agora?\n• Urnas online encerram já.\n• Urnas offline encerram ao reconectar (ou importe o arquivo delas).\n• O resultado fica PARCIAL até todas entregarem o arquivo final.')) return;
+    E.enc = E.enc || Date.now(); save(); backup();
+    for (const n in E.urnas) if (!E.urnas[n].final && cn[n] && cn[n].open) cn[n].send({ t: 'encerrar' });
+    draw();
   }
   else if (a === 'img') html2canvas($('#res'), { scale: 2, backgroundColor: '#fff' }).then(c => {
     const l = document.createElement('a'); l.download = 'resultado_' + new Date().toISOString().slice(0, 10) + '.png'; l.href = c.toDataURL(); l.click(); });
-  else if (a === 'nova' && confirm('Apagar a eleição deste painel? As urnas precisam ser zeradas separadamente (código 99).')) {
-    Object.values(cn).forEach(c => c.close()); cn = {}; localStorage.removeItem('el'); E = null; tab = 'u'; draw(); }
+  else if (a === 'bak') backup();
+  else if (a === 'rel') location.href = location.pathname + '?r=' + Date.now();
+  else if (a === 'nova') {
+    if (!confirm('Começar OUTRA eleição? Será baixado um backup desta, e as urnas já encerradas serão zeradas.')) return;
+    backup(); const pend = [];
+    for (const n in E.urnas) { if (cn[n] && cn[n].open && E.urnas[n].final) cn[n].send({ t: 'resetar' }); else pend.push(n); }
+    if (pend.length) alert('Urnas ' + pend.join(', ') + ' NÃO foram zeradas (offline ou sem arquivo final). Em cada uma: digite 99 + CONFIRMA + PIN antigo → opção 2.');
+    setTimeout(() => { localStorage.removeItem('el'); location.reload(); }, 600);
+  }
 };
 
 // ---------- Início ----------
-P = new Peer();
-P.on('open', () => { if (E) for (const n in E.urnas) { const u = E.urnas[n]; if (u.cod && !u.final) conectar(n, u.cod, 1); } });
-P.on('disconnected', () => P.reconnect());
-P.on('error', e => { if (e.type === 'peer-unavailable') toast('Urna não encontrada. Ela está aberta e com internet?'); });
 const de = document.documentElement, reqFs = de.requestFullscreen || de.webkitRequestFullscreen;
 $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : reqFs ? reqFs.call(de).catch(() => {}) : toast('No iPhone: Compartilhar → "Adicionar à Tela de Início"');
-draw(); wake();
+function ciclo() { // batimento: detecta conexão morta e reconecta sozinho
+  if (!E || !P || !P.open) return;
+  for (const n in E.urnas) { const u = E.urnas[n], c = cn[n]; if (!u.cod || u.final) continue;
+    if (c && c.open) { if (Date.now() - (u.vis || 0) > 25000) c.close(); else c.send({ t: 'status' }); }
+    else if (!c || Date.now() - c._t0 > 12000) conectar(n, u.cod, 1); }
+}
+function arranca() {
+  dedupe(); P = new Peer(peerOpts());
+  P.on('open', () => { net('🟢'); ciclo(); });
+  P.on('disconnected', () => { net('🔴'); P.reconnect(); });
+  P.on('error', e => { if (e.type === 'peer-unavailable') toast('Urna não encontrada. Ela está aberta e com internet?'); else net('🔴'); });
+  setInterval(ciclo, 8000); draw(); wake();
+}
+if (navigator.locks) navigator.locks.request('painel-gremio', { ifAvailable: true }, async l => {
+  if (!l) { A.innerHTML = '<div class="card">⚠ O painel já está aberto em outra aba. Use apenas uma.</div>'; return; }
+  arranca(); await new Promise(() => {}); });
+else arranca();
 </script></body></html>
