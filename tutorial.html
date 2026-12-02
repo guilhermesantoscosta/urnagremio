@@ -74,24 +74,56 @@ a.b{display:inline-block;margin:8px 4px 0 0;background:#0047ab;color:#fff;paddin
 </div>
 <ol class="L">
 <li><i class="n">A</i><b>Parear:</b> digite o código mostrado na urna. Até 10 urnas.</li>
-<li><i class="n">B</i><b>Liberar voto:</b> um clique = um voto. A urna bloqueia sozinha depois (ou em 2 min).<br><small>🔒 bloqueada · 🟡 votando · ⚪ offline (use "Reconectar") · ✅ encerrada</small></li>
+<li><i class="n">B</i><b>Liberar voto:</b> um clique = um voto. A urna bloqueia sozinha depois (ou em 2 min).<br><small>🔒 bloqueada · 🟡 votando · ⚪ offline (reconecta sozinha) · ✅ encerrada</small></li>
 <li><i class="n">C</i><b>Apuração:</b> barras e percentuais, "Encerrar votação" e imagem do resultado.</li>
-<li><i class="n">D</i><b>Abas:</b> Urnas · Apuração · Mais (importar arquivo de uma urna offline).</li>
+<li><i class="n">D</i><b>Abas:</b> Urnas · Apuração · Mais (importar arquivo, backup, nova eleição).</li>
+<li>🆔 <b>ID de 4 letras:</b> identifica cada urna (na tela dela e no painel). Urna repetida é recusada.</li>
+<li>🗑 <b>Remover urna:</b> use se uma urna entrou duplicada ou errada.</li>
+<li>🟢/🔴 ao lado do título: painel com ou sem internet.</li>
 </ol></div></section>
 
 <section><h2>4. Passo a passo</h2><ol>
-<li>No painel, cadastre as chapas (número de 2 dígitos, nome, foto) e crie um <b>PIN</b>. Escolha se a apuração é <b>ao vivo</b> ou só ao final.</li>
-<li>Abra <b>urna.html</b> em cada aparelho e toque em ⛶ para tela cheia.</li>
-<li>No painel, pareie cada urna digitando o código dela.</li>
+<li><b>Antes do dia:</b> teste a rede do local com 2 ou 3 urnas (veja a seção 7).</li>
+<li>No painel, cadastre as chapas (número de 2 dígitos, nome, foto) e crie um <b>PIN</b>. Anote o PIN.</li>
+<li>Abra <b>urna.html</b> em cada aparelho, toque em ⛶ e deixe a tela ligada e carregando.</li>
+<li>No painel, aba Urnas, digite o código de cada urna e toque em <b>Parear uma vez só</b>. Confira que o ID de 4 letras aparece.</li>
 <li>A cada aluno: <b>Liberar voto</b> → ele vota e confirma → a urna bloqueia sozinha.</li>
-<li>No fim: aba Apuração → <b>Encerrar votação</b>. Baixe a imagem do resultado.</li>
-<li>Urna offline? Ela mostra "Baixar arquivo da urna". Importe o arquivo em Mais.</li>
+<li>Durante a votação, a aba Apuração mostra quantos votos cada urna recebeu. As chapas só aparecem se você ligou a apuração ao vivo.</li>
+<li>No fim, veja a seção 5 para encerrar.</li>
+<li>Para outra eleição: aba Mais → <b>Começar outra eleição</b>. Ele baixa o backup e zera as urnas já encerradas.</li>
 </ol></section>
 
-<section><h2>5. Dicas e cuidados</h2><ul>
-<li>Mantenha o painel aberto e com a tela ligada. Se fechar, as urnas guardam os votos e você reconecta na aba Urnas.</li>
-<li>O sigilo é mantido: o painel nunca vê o voto individual. Com apuração ao vivo, dá para deduzir pela variação, então prefira "só ao final" se isso importar.</li>
-<li>Teste a rede do local antes: alguns Wi-Fi de escola bloqueiam a conexão entre aparelhos.</li>
-<li>Não feche a aba da urna durante a votação nem limpe os dados do navegador.</li>
-</ul></section>
+<section><h2>5. Encerrar e apurar</h2><ol>
+<li>Aba Apuração → <b>Encerrar votação</b>. Um backup do painel é baixado sozinho.</li>
+<li>Urnas online encerram na hora e mandam o resultado. Urnas <b>offline encerram quando reconectarem</b>.</li>
+<li>Enquanto faltar alguma, o resultado e a imagem mostram <b>⚠ RESULTADO PARCIAL</b> e a lista das urnas que faltam.</li>
+<li>Urna que não reconecta: na tela dela, <b>Baixar arquivo da urna</b>. Envie o <code>urna-XX.json</code> por WhatsApp/e-mail e importe em Mais → Importar arquivo.</li>
+<li>Quando todas estiverem ✅, o aviso some. Baixe a imagem do resultado.</li>
+<li>Cada urna mostra <b>⚠ não confere</b> se votos, liberações e expiradas não fecharem. Nesse caso, recontar essa urna.</li>
+</ol></section>
+
+<section><h2>6. Problemas comuns</h2><div class="fl">
+<div><b>Urna duplicada</b><br>Toque em 🗑 Remover urna na repetida. O painel recusa repetições novas.</div>
+<div><b>Urna ⚪ offline</b><br>Confira internet e se a aba da urna está aberta. O painel reconecta sozinho em até 10 s.</div>
+<div><b>Urna recusou o pareamento</b><br>Ela ainda tem votos de outra eleição. Nela: <b>99 + CONFIRMA + PIN → opção 2</b> (zerar).</div>
+<div><b>Sem internet ou painel</b><br>Na urna: <b>99 + CONFIRMA + PIN → opção 1</b> libera 1 voto manual (fica registrado).</div>
+<div><b>Painel ou página desatualizados</b><br>Aba Mais → <b>Recarregar painel</b>. Ao atualizar os arquivos no GitHub, aguarde até 10 min ou abra <code>painel.html?r=1</code>.</div>
+<div><b>"Já aberta em outra aba"</b><br>Feche as outras abas. Só pode haver uma urna por navegador e um painel.</div>
+<div><b>Voto parece ter sumido</b><br>A urna guarda duas cópias e o painel a última contagem. Não limpe os dados do navegador e peça ajuda antes de reiniciar.</div>
+</div></section>
+
+<section><h2>7. Rede da prefeitura</h2><ol>
+<li><b>Teste no local</b> antes: abra o site, pareie 2 urnas e libere alguns votos por 10 minutos. O 🟢 no painel indica que ele está online.</li>
+<li><b>Melhor plano:</b> conectar painel e urnas ao <b>hotspot do celular</b> do professor (4G/5G), fora do firewall.</li>
+<li>Se o <code>github.io</code> estiver bloqueado, publique os mesmos arquivos em outro serviço (Cloudflare Pages ou Netlify).</li>
+<li>Se a rede bloquear a conexão entre aparelhos, é possível usar um servidor TURN em TCP/443 (configuração em <code>comum.js</code>).</li>
+<li><b>Plano B sem internet:</b> libere pelo código 99, exporte os arquivos <code>urna-XX.json</code> e importe no painel.</li>
+</ol></section>
+
+<section><h2>8. Boas práticas</h2><ul>
+<li>Uma pessoa responsável pelo painel. Mantenha-o aberto, com a tela ligada e carregando.</li>
+<li>Baixe o backup do painel (Mais) ao fim de cada turno e guarde os <code>urna-XX.json</code> como segunda cópia.</li>
+<li>O painel nunca vê o voto individual. Com apuração ao vivo ligada, dá para deduzir pela variação.</li>
+<li>Use só para grêmio e simulações, não para eleições oficiais.</li>
+</ul><small>Manual da versão 2.0</small></section>
 </main></body></html>
