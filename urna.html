@@ -68,11 +68,12 @@ body{height:100dvh;align-items:stretch;padding:max(6px,env(safe-area-inset-top))
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="comum.js"></script>
+<script>document.write('<script src="comum.js?'+Date.now()+'"><\/script>')</script>
 <script>
-let S = ls.get('urna') || { cod: cod(6), estado: 'bloqueada', total: 0 };
+let S = ls.get('urna') || ls.get('urna_bak') || { cod: cod(6), estado: 'bloqueada', total: 0 };
+S.uid = S.uid || cod(10); S.lib = S.lib || 0; S.exp = S.exp || 0;
 let V = '', C = null, P, tLib, ac = null;
-const save = () => ls.set('urna', S);
+const save = () => { ls.set('urna_bak', ls.get('urna')); ls.set('urna', S); };
 if (S.estado === 'liberada') S.estado = 'bloqueada';
 save();
 
@@ -86,9 +87,9 @@ function som(k) { try { ac = ac || new (window.AudioContext || window.webkitAudi
 // ---- Interface ----
 function tela() {
   const t = $('#tela'); $('#bdl').hidden = true; $('#cod').textContent = ''; $('#ts').textContent = '';
-  if (!S.cfg) { $('#tt').textContent = 'Código de pareamento'; $('#cod').textContent = S.cod; $('#ts').textContent = 'Digite este código no painel do mesário'; }
+  if (!S.cfg) { $('#tt').textContent = 'Código de pareamento'; $('#cod').textContent = S.cod; $('#ts').textContent = 'Digite este código no painel do mesário · ID ' + S.uid.slice(0, 4); }
   else if (S.estado === 'encerrada') { $('#tt').textContent = '✅ Votação encerrada'; $('#ts').textContent = S.total + ' votos registrados'; $('#bdl').hidden = false; }
-  else if (S.estado === 'bloqueada') { $('#tt').textContent = '🔒 Urna bloqueada'; $('#ts').textContent = 'Aguarde a liberação do mesário'; }
+  else if (S.estado === 'bloqueada') { $('#tt').textContent = '🔒 Urna bloqueada'; $('#ts').textContent = 'Aguarde a liberação do mesário · Urna ' + S.n + ' · ID ' + S.uid.slice(0, 4); }
   else { t.hidden = true; return; }
   t.hidden = false;
 }
@@ -98,14 +99,14 @@ function disp() {
   $('#nome').textContent = nome; $('#num').textContent = V === 'branco' ? '' : V;
   const i = $('#img'); if (foto) { i.src = foto; i.hidden = false; $('#sf').hidden = true; } else { i.hidden = true; $('#sf').hidden = false; }
 }
-function ui() { tela(); disp(); $('#st').textContent = (S.cfg ? 'Urna ' + S.n + ' · ' : '') + (C && C.open ? '🟢 conectada' : '⚪ sem conexão'); }
-const env = () => { if (C && C.open) C.send({ t: 'estado', estado: S.estado, total: S.total, c: S.cfg && S.cfg.aoVivo ? S.c : undefined }); };
+function ui() { tela(); disp(); $('#st').textContent = (S.cfg ? 'Urna ' + S.n + ' · ID ' + S.uid.slice(0, 4) + ' · ' : '') + (C && C.open ? '🟢 conectada' : '⚪ sem conexão'); }
+const env = () => { if (C && C.open) C.send({ t: 'estado', estado: S.estado, total: S.total, c: S.c, uid: S.uid }); };
 
 function bloq() { S.estado = 'bloqueada'; clearTimeout(tLib); V = ''; save(); env(); ui(); }
 function lib() {
   if (S.estado !== 'bloqueada' || !S.cfg) return;
-  S.estado = 'liberada'; V = ''; save(); som('liberado'); env(); ui();
-  clearTimeout(tLib); tLib = setTimeout(() => { if (S.estado === 'liberada') bloq(); }, 120000); // expira em 2 min
+  S.estado = 'liberada'; S.lib++; V = ''; save(); som('liberado'); env(); ui();
+  clearTimeout(tLib); tLib = setTimeout(() => { if (S.estado === 'liberada') { S.exp++; bloq(); } }, 120000); // expira em 2 min
 }
 
 // ---- Teclado ----
@@ -129,12 +130,12 @@ async function admin() {
   if (await sha(S.cfg.id + p) !== S.pinHash) return toast('PIN incorreto');
   const o = prompt('1 = liberar um voto (manual)\n2 = ZERAR esta urna');
   if (o === '1') { S.log = (S.log || []).concat(new Date().toISOString()); lib(); }
-  else if (o === '2' && confirm('Apagar TODOS os votos desta urna?')) { localStorage.removeItem('urna'); location.reload(); }
+  else if (o === '2' && confirm('Apagar TODOS os votos desta urna?')) { localStorage.removeItem('urna'); localStorage.removeItem('urna_bak'); location.reload(); }
 }
 
 // ---- Conexão com o painel ----
 function iniciar() {
-  P = new Peer(PFX + 'u-' + S.cod);
+  P = new Peer(PFX + 'u-' + S.cod, peerOpts());
   P.on('open', ui);
   P.on('error', e => { if (e.type === 'unavailable-id') { P.destroy(); setTimeout(iniciar, 4000); } });
   P.on('disconnected', () => P.reconnect());
@@ -144,7 +145,7 @@ async function cmd(conn, m) {
   if (m.t === 'parear') {
     const mesmo = S.cfg && S.cfg.id === m.cfg.id;
     if ((mesmo && S.pinHash !== m.pinHash) || (S.cfg && !mesmo && S.total > 0)) {
-      conn.send({ t: 'erro', msg: 'recusada (PIN incorreto ou urna já usada em outra eleição)' }); setTimeout(() => conn.close(), 300); return; }
+      conn.send({ t: 'erro', msg: 'recusada: PIN incorreto ou a urna ainda tem votos de outra eleição (nela: 99 + CONFIRMA → opção 2)' }); setTimeout(() => conn.close(), 300); return; }
     if (!mesmo) { S.cfg = m.cfg; S.pinHash = m.pinHash; S.estado = 'bloqueada'; S.total = 0; S.log = [];
       S.c = {}; m.cfg.chapas.forEach(x => S.c[x.numero] = 0); S.c.branco = 0; S.c.nulo = 0; }
     S.n = m.n; conn.ok = true; if (C && C !== conn) C.close(); C = conn; save(); env(); ui();
@@ -153,12 +154,15 @@ async function cmd(conn, m) {
   }
   if (!conn.ok) return;
   if (m.t === 'liberar') lib();
-  else if (m.t === 'bloquear' && S.estado === 'liberada') bloq();
+  else if (m.t === 'bloquear' && S.estado === 'liberada') { S.exp++; bloq(); }
   else if (m.t === 'encerrar' && S.estado !== 'encerrada') {
-    S.estado = 'encerrada'; clearTimeout(tLib); V = '';
-    const d = { el: S.cfg.id, n: S.n, c: S.c, total: S.total, manual: (S.log || []).length };
+    if (S.estado === 'liberada') S.exp++; S.estado = 'encerrada'; clearTimeout(tLib); V = '';
+    const d = { el: S.cfg.id, n: S.n, uid: S.uid, c: S.c, total: S.total, lib: S.lib, exp: S.exp, manual: (S.log || []).length };
     S.final = { dados: d, hash: await sha(JSON.stringify(d) + S.pinHash) };
     save(); ui(); if (C && C.open) C.send({ t: 'final', ...S.final });
+  } else if (m.t === 'resetar') {
+    if (S.estado === 'encerrada' || S.total === 0) { S = { cod: S.cod, uid: S.uid, estado: 'bloqueada', total: 0, lib: 0, exp: 0 }; localStorage.removeItem('urna_bak'); save(); ui(); }
+    else conn.send({ t: 'erro', msg: 'urna ainda não encerrada' });
   } else if (m.t === 'status') env();
 }
 $('#bdl').onclick = () => { const a = document.createElement('a');
@@ -170,5 +174,9 @@ const de = document.documentElement, reqFs = de.requestFullscreen || de.webkitRe
 $('#fs').onclick = () => reqFs ? reqFs.call(de).catch(() => {}) : toast('No iPhone: Compartilhar → "Adicionar à Tela de Início" e abra pelo ícone');
 document.addEventListener('fullscreenchange', () => { $('#fs').hidden = !!document.fullscreenElement; }); // sai com Esc ou gesto do sistema
 
-iniciar(); ui(); wake();
+const ini = () => { iniciar(); ui(); wake(); };
+if (navigator.locks) navigator.locks.request('urna-gremio', { ifAvailable: true }, async l => {
+  if (!l) { document.body.innerHTML = '<p style="padding:24px;font:1.3rem Arial">⚠ Esta urna já está aberta em outra aba/janela. Feche esta.</p>'; return; }
+  ini(); await new Promise(() => {}); });
+else ini();
 </script></body></html>
