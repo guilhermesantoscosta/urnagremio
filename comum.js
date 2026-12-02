@@ -27,3 +27,14 @@ const toast = t => {
 };
 const wake = () => { try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch {} };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+
+// ---- v2.0 ----
+const VERSAO = '2.0';
+// REDE RESTRITA (firewall): se o WebRTC for bloqueado, coloque aqui um servidor TURN em TCP/443.
+// Ex.: {urls:'turns:SEU-TURN:443?transport=tcp', username:'USUARIO', credential:'SENHA'}
+const TURN_EXTRA = [];
+const peerOpts = () => {
+  if (!TURN_EXTRA.length) return {};
+  const b = window.peerjs && peerjs.util && peerjs.util.defaultConfig;
+  return { config: { ...(b || {}), iceServers: [...((b && b.iceServers) || [{ urls: 'stun:stun.l.google.com:19302' }]), ...TURN_EXTRA] } };
+};
