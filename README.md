@@ -32,16 +32,7 @@ flowchart LR
 4. O mesário toca em **Liberar voto**, o eleitor vota e a urna bloqueia sozinha.
 5. Ao encerrar, cada urna envia seu resultado ao painel. Se estiver offline, ela gera um arquivo `urna-XX.json` para importar depois.
 
-## Publicar no GitHub Pages
-
-1. Crie um repositório e envie estes arquivos para a **raiz**: `index.html`, `urna.html`, `painel.html`, `tutorial.html`, `comum.js` e `banner.svg`.
-2. No repositório, abra **Settings → Pages**.
-3. Em **Source**, escolha **Deploy from a branch**, selecione a branch `main` e a pasta `/ (root)`, e salve.
-4. Em alguns minutos o site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
-
-> Depois de atualizar arquivos, o navegador pode levar até uns 10 minutos para carregar a versão nova. Abrir `painel.html?r=1` força a atualização.
-
-## 📱 Como usar (resumo)
+## Como usar (resumo)
 
 1. Abra `painel.html` no celular do mesário, cadastre as chapas, crie um **PIN** e toque em **Criar eleição**.
 2. Abra `urna.html` em cada aparelho e toque em ⛶ para a tela cheia.
@@ -65,7 +56,7 @@ O passo a passo completo, com imagens e solução de problemas, está no [tutori
 ## Segurança e limitações
 
 - O PIN é definido na tela do painel e guardado apenas como hash. **Nenhuma senha fica no código público.**
-- Tudo roda no navegador. Quem tiver conhecimento técnico pode adulterar o sistema, então ele serve para **grêmios, simulações e atividades escolares**, **não para eleições oficiais**.
+- Tudo roda no navegador. Quem tiver conhecimento técnico pode adulterar o sistema, então ele serve para **grêmios, simulações e atividades escolares**, **não para eleições fora deste escopo**.
 - Com a **apuração ao vivo** ligada, quem vê o painel pode deduzir o último voto comparando as contagens. Desligada, o resultado só aparece ao encerrar.
 - Não limpe os dados do navegador nas urnas durante a votação.
 
