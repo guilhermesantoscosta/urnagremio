@@ -53,10 +53,10 @@ O passo a passo completo, com imagens e solução de problemas, está no [tutori
 | `comum.js` | Funções compartilhadas (hash, armazenamento, conexão) |
 | `banner.svg` | Imagem deste README |
 
-## Segurança e limitações
+## 🛡️ Segurança e limitações
 
 - O PIN é definido na tela do painel e guardado apenas como hash. **Nenhuma senha fica no código público.**
-- Tudo roda no navegador. Quem tiver conhecimento técnico pode adulterar o sistema, então ele serve para **grêmios, simulações e atividades escolares**, **não para eleições fora deste escopo**.
+- Tudo roda no navegador. Quem tiver conhecimento técnico pode adulterar o sistema, então ele serve para **eleições de grêmio, entidades estudantis, simulações e atividades escolares**. **Não é homologado para eleições governamentais ou da Justiça Eleitoral.** Em votações de grêmio, combine com a comissão eleitoral as regras e os limites do sistema.
 - Com a **apuração ao vivo** ligada, quem vê o painel pode deduzir o último voto comparando as contagens. Desligada, o resultado só aparece ao encerrar.
 - Não limpe os dados do navegador nas urnas durante a votação.
 
@@ -75,5 +75,6 @@ Teste sempre a rede no local antes do dia da votação.
 Desenvolvido por **Guilherme Henrique Santos da Costa**.
 Contato para licenciamento comercial: [guilherme.santos.costa@alumni.usp.br](mailto:guilherme.santos.costa@alumni.usp.br)
 
-Licença: **MIT com cláusula de autorização comercial**. Uso comercial depende de autorização por escrito.
+Licença: **MIT com cláusula de autorização comercial**. Uso comercial depende de autorização por escrito. Inclua o arquivo `LICENSE` no repositório.
+
 © 2026 – Todos os direitos reservados.
